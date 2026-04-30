@@ -8,6 +8,7 @@
 use App\Controllers\HolaMundoController;
 use App\Controllers\AuthController;
 use App\Controllers\EvaluacionController;
+use App\Controllers\PerfilController;
 use App\Middlewares\AuthMiddleware;
 
 // ──────────────────────────────────────────────
@@ -16,11 +17,12 @@ use App\Middlewares\AuthMiddleware;
 $holaMundoController   = new HolaMundoController();
 $authController        = new AuthController();
 $evaluacionController  = new EvaluacionController();
+$perfilController      = new PerfilController();
 
 // ──────────────────────────────────────────────
 // Rutas de la API
 // ──────────────────────────────────────────────
-Flight::group('/api', function () use ($holaMundoController, $authController, $evaluacionController) {
+Flight::group('/api', function () use ($holaMundoController, $authController, $evaluacionController, $perfilController) {
 
     // ── Rutas públicas (sin autenticación) ──────
 
@@ -32,6 +34,14 @@ Flight::group('/api', function () use ($holaMundoController, $authController, $e
     // Hola Mundo (ejemplo)
     Flight::route('GET /hola', [$holaMundoController, 'index']);
     Flight::route('GET /hola/@nombre', [$holaMundoController, 'saludar']);
+
+    // ── Perfil Egresado ─────────────────────────
+
+    // Ver perfil
+    Flight::route('GET /perfil/egresado/@cve_alumno', [$perfilController, 'verPerfil']);
+
+    // Editar perfil
+    Flight::route('PUT /perfil/egresado/@cve_alumno', [$perfilController, 'editarPerfil']);
 
     // ── Evaluaciones ────────────────────────────
     
