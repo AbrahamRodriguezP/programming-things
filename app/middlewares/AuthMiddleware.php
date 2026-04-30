@@ -22,7 +22,10 @@ class AuthMiddleware
      */
     public static function verificar(): bool
     {
-        $authHeader = \Flight::request()->getHeader('Authorization');
+        $authHeader = \Flight::request()->getHeader('Authorization')
+            ?? $_SERVER['HTTP_AUTHORIZATION']
+            ?? $_SERVER['REDIRECT_HTTP_AUTHORIZATION']
+            ?? null;
 
         if (!$authHeader || !str_starts_with($authHeader, 'Bearer ')) {
             \Flight::json([

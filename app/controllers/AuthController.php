@@ -240,7 +240,11 @@ class AuthController extends BaseController
      */
     public function logout(): void
     {
-        $authHeader = \Flight::request()->getHeader('Authorization');
+        // Buscar el header Authorization (Apache puede renombrarlo)
+        $authHeader = \Flight::request()->getHeader('Authorization')
+            ?? $_SERVER['HTTP_AUTHORIZATION']
+            ?? $_SERVER['REDIRECT_HTTP_AUTHORIZATION']
+            ?? null;
 
         if (!$authHeader || !str_starts_with($authHeader, 'Bearer ')) {
             $this->error('Token de autorización requerido', 401);
