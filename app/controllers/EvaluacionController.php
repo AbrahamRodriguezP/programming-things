@@ -174,4 +174,40 @@ class EvaluacionController extends BaseController
             $this->error('Error al guardar las respuestas: ' . $e->getMessage(), 500);
         }
     }
+
+    // ──────────────────────────────────────────────
+    // ESTADO DE EVALUACIONES POR EGRESADO
+    // ──────────────────────────────────────────────
+
+    /**
+     * GET /api/evaluaciones/estado/@cve_alumno
+     * Consulta qué pruebas ya contestó el egresado y su puntaje.
+     *
+     * @param int $cve_alumno
+     */
+    public function estadoEvaluaciones(int $cve_alumno): void
+    {
+        $estado = $this->getModel()->getEstadoEvaluaciones($cve_alumno);
+
+        // Calcular resumen general
+        $totalCategorias   = count($estado);
+        $completadas       = count(array_filter($estado, fn($e) => $e['completada']));
+        $puntajeTotal      = array_sum(array_column($estado, 'puntaje_obtenido'));
+        $puntajeMaximoTotal = array_sum(array_column($estado, 'puntaje_maximo'));
+
+        $this->success([
+            'cve_alumno' => $cve_alumno,
+            'resumen' => [
+                'total_categorias'    => $totalCategorias,
+                'categorias_completas' => $completadas,
+                'evaluacion_completa' => $completadas >= $totalCategorias,
+                'puntaje_total'       => $puntajeTotal,
+                'puntaje_maximo'      => $puntajeMaximoTotal,
+                'porcentaje_general'  => $puntajeMaximoTotal > 0
+                    ? round(($puntajeTotal / $puntajeMaximoTotal) * 100, 2)
+                    : 0,
+            ],
+            'categorias' => $estado,
+        ], 'Estado de evaluaciones obtenido');
+    }
 }

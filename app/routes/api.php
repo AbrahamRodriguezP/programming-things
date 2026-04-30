@@ -48,4 +48,7 @@ Flight::group('/api', function () use ($holaMundoController, $authController, $e
     // Guardar respuestas del egresado
     Flight::route('POST /evaluaciones/respuestas', [$evaluacionController, 'guardarRespuestas']);
 
+    // Estado de evaluaciones por egresado (qué pruebas contestó y puntajes)
+    Flight::route('GET /evaluaciones/estado/@cve_alumno', [$evaluacionController, 'estadoEvaluaciones']);
+
 });

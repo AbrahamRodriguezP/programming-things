@@ -211,4 +211,71 @@ class Evaluacion
 
         return $stmt->fetch()['total'] > 0;
     }
+
+    // ──────────────────────────────────────────────
+    // ESTADO DE EVALUACIONES POR EGRESADO
+    // ──────────────────────────────────────────────
+
+    /**
+     * Obtiene el estado de evaluaciones de un egresado.
+     * Para cada categoría, indica si ya la contestó, cuántas preguntas respondió
+     * y el puntaje obtenido.
+     *
+     * @param int $idEgresado cve_alumno
+     * @return array
+     */
+    public function getEstadoEvaluaciones(int $idEgresado): array
+    {
+        $categorias = $this->getCategorias();
+        $resultado = [];
+
+        foreach ($categorias as $categoria) {
+            $idCat = $categoria['id_categoria'];
+
+            // Total de preguntas en esta categoría
+            $sqlTotal = "SELECT COUNT(*) as total 
+                         FROM tbl_preguntas 
+                         WHERE id_categoria = :id_cat";
+            $stmtTotal = $this->db->prepare($sqlTotal);
+            $stmtTotal->execute([':id_cat' => $idCat]);
+            $totalPreguntas = (int) $stmtTotal->fetch()['total'];
+
+            // Preguntas respondidas + puntaje del egresado en esta categoría
+            $sqlResp = "SELECT 
+                            COUNT(re.id_respuesta) as respondidas,
+                            COALESCE(SUM(o.valor_puntos), 0) as puntaje_obtenido
+                        FROM respuestas_egresado re
+                        INNER JOIN tbl_preguntas p ON re.id_pregunta = p.id_pregunta
+                        INNER JOIN tbl_opciones o ON re.id_opcion_seleccionada = o.id_opcion
+                        WHERE re.id_egresado = :id_egresado
+                        AND p.id_categoria = :id_cat";
+            $stmtResp = $this->db->prepare($sqlResp);
+            $stmtResp->execute([
+                ':id_egresado' => $idEgresado,
+                ':id_cat'      => $idCat,
+            ]);
+            $respData = $stmtResp->fetch();
+
+            $respondidas     = (int) $respData['respondidas'];
+            $puntajeObtenido = (int) $respData['puntaje_obtenido'];
+            $puntajeMaximo   = $totalPreguntas * 5; // Asumiendo máx 5 puntos por pregunta
+            $completada      = $respondidas >= $totalPreguntas && $totalPreguntas > 0;
+
+            $resultado[] = [
+                'id_categoria'      => $idCat,
+                'nombre_categoria'  => $categoria['nombre_categoria'],
+                'descripcion'       => $categoria['descripcion'],
+                'total_preguntas'   => $totalPreguntas,
+                'respondidas'       => $respondidas,
+                'completada'        => $completada,
+                'puntaje_obtenido'  => $puntajeObtenido,
+                'puntaje_maximo'    => $puntajeMaximo,
+                'porcentaje'        => $puntajeMaximo > 0
+                    ? round(($puntajeObtenido / $puntajeMaximo) * 100, 2)
+                    : 0,
+            ];
+        }
+
+        return $resultado;
+    }
 }
