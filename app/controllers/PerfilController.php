@@ -61,6 +61,7 @@ class PerfilController extends BaseController
                 'siglas_carrera'   => $perfil['siglas_carrera'],
                 'periodo'          => $perfil['periodo'],
                 'estatus_laboral'  => $perfil['estatus_laboral'],
+                'celular'          => $perfil['celular'],
             ],
         ], 'Perfil obtenido');
     }
@@ -82,7 +83,8 @@ class PerfilController extends BaseController
      *     "nombres": "Cristiam",
      *     "primer_apellido": "García",
      *     "segundo_apellido": "López",
-     *     "id_carrera": 1
+     *     "id_carrera": 1,
+     *     "celular": "3121234567"
      * }
      *
      * @param int $cve_alumno
@@ -116,7 +118,7 @@ class PerfilController extends BaseController
         }
 
         // ── 4. Actualizar datos de egresado (matricula, nombres, apellidos, carrera) ──
-        $datosEgresado = array_intersect_key($body, array_flip(['matricula', 'nombres', 'primer_apellido', 'segundo_apellido', 'id_carrera']));
+        $datosEgresado = array_intersect_key($body, array_flip(['matricula', 'nombres', 'primer_apellido', 'segundo_apellido', 'id_carrera', 'celular']));
 
         if (!empty($datosEgresado)) {
             $this->getModel()->updateEgresado($cve_alumno, $datosEgresado);
@@ -146,6 +148,7 @@ class PerfilController extends BaseController
                 'segundo_apellido' => $perfilActualizado['segundo_apellido'],
                 'id_carrera'       => $perfilActualizado['id_carrera'],
                 'nombre_carrera'   => $perfilActualizado['nombre_carrera'],
+                'celular'          => $perfilActualizado['celular'],
             ],
         ], 'Perfil actualizado exitosamente');
     }

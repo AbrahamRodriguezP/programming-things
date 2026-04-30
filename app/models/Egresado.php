@@ -39,6 +39,7 @@ class Egresado
                 e.id_carrera,
                 e.periodo,
                 e.estatus_laboral,
+                e.celular,
                 c.nombre_carrera,
                 c.siglas AS siglas_carrera
             FROM egresados e
@@ -73,6 +74,7 @@ class Egresado
                 e.id_carrera,
                 e.periodo,
                 e.estatus_laboral,
+                e.celular,
                 c.nombre_carrera,
                 c.siglas AS siglas_carrera
             FROM egresados e
@@ -113,6 +115,7 @@ class Egresado
                 e.id_carrera,
                 e.periodo,
                 e.estatus_laboral,
+                e.celular,
                 c.nombre_carrera,
                 c.siglas AS siglas_carrera
             FROM egresados e
@@ -142,7 +145,7 @@ class Egresado
         $campos = [];
         $params = [':cve_alumno' => $cveAlumno];
 
-        $permitidos = ['matricula', 'nombres', 'primer_apellido', 'segundo_apellido', 'id_carrera'];
+        $permitidos = ['matricula', 'nombres', 'primer_apellido', 'segundo_apellido', 'id_carrera', 'celular'];
 
         foreach ($permitidos as $campo) {
             if (array_key_exists($campo, $datos)) {

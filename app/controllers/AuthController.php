@@ -222,6 +222,7 @@ class AuthController extends BaseController
                 'siglas_carrera'  => $egresado['siglas_carrera'],
                 'periodo'         => $egresado['periodo'],
                 'estatus_laboral' => $egresado['estatus_laboral'],
+                'celular'         => $egresado['celular'],
             ],
         ], 'Login de egresado exitoso');
     }
