@@ -6,6 +6,7 @@ use App\Models\Usuario;
 use App\Models\Egresado;
 use App\Config\Config;
 use Firebase\JWT\JWT;
+use Firebase\JWT\Key;
 
 /**
  * Controlador de Autenticación.
@@ -223,5 +224,46 @@ class AuthController extends BaseController
                 'estatus_laboral' => $egresado['estatus_laboral'],
             ],
         ], 'Login de egresado exitoso');
+    }
+
+    /**
+     * POST /api/auth/logout
+     *
+     * Cierra la sesión del usuario.
+     * Valida el token JWT actual y confirma el cierre.
+     * El frontend debe eliminar el token almacenado.
+     *
+     * Header requerido:
+     * Authorization: Bearer <token>
+     *
+     * @return void
+     */
+    public function logout(): void
+    {
+        $authHeader = \Flight::request()->getHeader('Authorization');
+
+        if (!$authHeader || !str_starts_with($authHeader, 'Bearer ')) {
+            $this->error('Token de autorización requerido', 401);
+            return;
+        }
+
+        $token = str_replace('Bearer ', '', $authHeader);
+
+        try {
+            // Validar que el token sea correcto antes de "cerrar sesión"
+            $decoded = JWT::decode($token, new Key(Config::JWT_SECRET, Config::JWT_ALGORITHM));
+
+            $this->success([
+                'usuario' => $decoded->data->nombre_usuario ?? null,
+                'email'   => $decoded->data->email ?? null,
+            ], 'Sesión cerrada exitosamente');
+
+        } catch (\Firebase\JWT\ExpiredException $e) {
+            // Token expirado, la sesión ya no es válida de todos modos
+            $this->success(null, 'La sesión ya había expirado');
+
+        } catch (\Exception $e) {
+            $this->error('Token inválido', 401);
+        }
     }
 }
