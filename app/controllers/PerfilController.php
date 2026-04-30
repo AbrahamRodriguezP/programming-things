@@ -3,6 +3,7 @@
 namespace App\Controllers;
 
 use App\Models\Egresado;
+require_once __DIR__ . '/../../GoogleDriveHelper.php';
 
 /**
  * Controlador de Perfil del Egresado.
@@ -151,5 +152,64 @@ class PerfilController extends BaseController
                 'celular'          => $perfilActualizado['celular'],
             ],
         ], 'Perfil actualizado exitosamente');
+    }
+
+    /**
+     * POST /api/perfil/egresado/@cve_alumno/cv
+     * Sube el CV del egresado a Google Drive y guarda el ID en la base de datos.
+     * 
+     * @param int $cve_alumno
+     */
+    public function subirCV(int $cve_alumno): void
+    {
+        // 1. Verificar egresado
+        $perfil = $this->getModel()->getPerfilCompleto($cve_alumno);
+        if (!$perfil) {
+            $this->error('Egresado no encontrado', 404);
+            return;
+        }
+
+        // 2. Verificar si se envió un archivo
+        $files = \Flight::request()->files;
+        if (empty($files['cv']) || $files['cv']['error'] !== UPLOAD_ERR_OK) {
+            $this->error('No se recibió el archivo CV o hubo un error en la carga', 400);
+            return;
+        }
+
+        $file = $files['cv'];
+        
+        // 3. Validar que sea PDF
+        if ($file['type'] !== 'application/pdf') {
+            $this->error('El archivo debe ser un PDF', 400);
+            return;
+        }
+
+        try {
+            // 4. Subir a Google Drive
+            $drive = new \GoogleDriveHelper();
+            
+            // Nombre del archivo: CV_Matricula_Nombre.pdf
+            $nombreArchivo = "CV_" . $perfil['matricula'] . "_" . $perfil['nombres'] . ".pdf";
+            
+            $driveFileId = $drive->subirArchivo(
+                $nombreArchivo,
+                $file['tmp_name'],
+                $file['type']
+            );
+
+            // 5. Guardar ID en la base de datos
+            $this->getModel()->updateEgresado($cve_alumno, [
+                'cv_google_id' => $driveFileId
+            ]);
+
+            $this->success([
+                'cve_alumno'   => $cve_alumno,
+                'cv_google_id' => $driveFileId,
+                'nombre'       => $nombreArchivo
+            ], 'CV subido y guardado exitosamente');
+
+        } catch (\Exception $e) {
+            $this->error('Error al procesar el CV: ' . $e->getMessage(), 500);
+        }
     }
 }

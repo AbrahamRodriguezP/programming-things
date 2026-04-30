@@ -43,6 +43,9 @@ Flight::group('/api', function () use ($holaMundoController, $authController, $e
     // Editar perfil
     Flight::route('PUT /perfil/egresado/@cve_alumno', [$perfilController, 'editarPerfil']);
 
+    // Subir CV a Google Drive
+    Flight::route('POST /perfil/egresado/@cve_alumno/cv', [$perfilController, 'subirCV']);
+
     // ── Evaluaciones ────────────────────────────
     
     // Categorías

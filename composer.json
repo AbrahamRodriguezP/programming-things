@@ -5,7 +5,8 @@
     "require": {
         "php": ">=8.0",
         "flightphp/core": "^3.0",
-        "firebase/php-jwt": "^6.0"
+        "firebase/php-jwt": "^6.0",
+        "google/apiclient": "2.15"
     },
     "autoload": {
         "psr-4": {
